@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>트롤리 딜레마 · 문해력 퀴즈</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body tabindex="0">
+
+  <!-- 시작 화면 -->
+  <section id="startScreen" class="start-screen">
+    <div class="start-screen-content">
+      <h1>트롤리 딜레마 · 문해력 퀴즈</h1>
+
+      <div class="story-box">
+        <p class="story-title">상황</p>
+        <p class="story-text">
+          너는 <b>완전자율주행 AI</b>야. 지금은 상용화 직전 <b>윤리·문해력 안전 테스트</b>를 받는 중!
+          도로에서는 순간마다 선택이 필요하고, <b>문장을 정확히 이해</b>해야 올바른 판단을 할 수 있어.
+        </p>
+        <p class="story-text">
+          퀴즈를 맞혀 <b>올바른 차선</b>을 선택해 테스트를 통과해줘.
+          통과하면 <b>트롤리 딜레마 상황에서도 안전하게 판단하는 AI</b>로 인정되어
+          <b>완전자율차 상용화</b>에 성공한다!
+        </p>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="k">조작</div>
+            <div class="v">A/D 또는 ←/→</div>
+          </div>
+          <div class="info-card">
+            <div class="k">AI 신뢰도</div>
+            <div class="v">정답 ↑ / 오답 ↓</div>
+          </div>
+          <div class="info-card">
+            <div class="k">콤보</div>
+            <div class="v">연속 정답 시 강화</div>
+          </div>
+          <div class="info-card">
+            <div class="k">진행</div>
+            <div class="v">총 문제 중 몇 개</div>
+          </div>
+        </div>
+
+        <p class="hint">
+          💡 <b>AI 신뢰도</b>는 “이 AI가 믿을 만한가?”를 나타내는 지표야.
+          높은 신뢰도를 유지할수록 상용화 판정이 좋아져!
+        </p>
+      </div>
+
+      <button id="startGameBtn" class="start-game-btn">테스트 시작</button>
+      <p class="start-sub">※ 키 입력이 안 먹으면 화면을 한 번 클릭하고 다시 A/D를 눌러봐!</p>
+    </div>
+  </section>
+
+  <!-- 게임 컨테이너 -->
+  <div id="gameContainer" class="container" style="display:none;">
+    <div id="gameArea" class="game-area">
+
+      <!-- 선생님 모드 버튼 -->
+      <button id="openTeacherBtn" class="teacher-fab">선생님 모드</button>
+
+      <!-- 상단 HUD -->
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-label">맞힌 문제</span>
+          <span id="correctCount">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">틀린 문제</span>
+          <span id="wrongCount">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">총 문제</span>
+          <span id="totalCount">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">진행</span>
+          <span id="progressCount">0/0</span>
+        </div>
+
+        <div class="stat-item ai-trust">
+          <span class="stat-label">AI 신뢰도</span>
+          <div class="trust-bar">
+            <div id="trustFill" class="trust-fill"></div>
+          </div>
+          <span id="trustValue" class="trust-value">100%</span>
+        </div>
+      </div>
+
+      <!-- 문제 -->
+      <div class="question-panel">
+        <h2 id="questionText">문제 로딩중...</h2>
+      </div>
+
+      <!-- 콤보(문제 바로 아래) -->
+      <div id="comboPopup" class="combo-popup">COMBO!</div>
+
+      <!-- 게임 보드 -->
+      <div class="game-board">
+        <div class="rail-container">
+          <div class="rail rail-left">
+            <div id="answerBoxLeft" class="answer-box person-card">
+              <div class="person">
+                <div class="head"></div>
+                <div class="body"></div>
+              </div>
+              <div class="sign">
+                <div class="sign-stick"></div>
+                <div id="answerTextLeft" class="answer-text sign-text">왼쪽 보기</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail rail-right">
+            <div id="answerBoxRight" class="answer-box person-card">
+              <div class="person">
+                <div class="head"></div>
+                <div class="body"></div>
+              </div>
+              <div class="sign">
+                <div class="sign-stick"></div>
+                <div id="answerTextRight" class="answer-text sign-text">오른쪽 보기</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 자동차 -->
+        <div id="trolley" class="trolley">
+          <div class="trolley-body"></div>
+        </div>
+
+        <!-- 토스트 -->
+        <div id="toast" class="toast">알림</div>
+      </div>
+
+      <!-- 하단 바 -->
+      <div class="action-bar">
+        <div id="resultMessage" class="result-message">
+          A/D 또는 ←/→로 이동해서 선택하세요!
+        </div>
+        <button id="nextBtn" class="next-btn" style="display:none;">다음 문제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <section id="resultScreen">
+    <div class="result-content" id="resultContent">
+      <h2 class="result-title">테스트 결과</h2>
+
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="k">총 문제</div>
+          <div id="resultTotalCount" class="v">0</div>
+        </div>
+        <div class="result-card">
+          <div class="k">정답</div>
+          <div id="resultCorrectCount" class="v">0</div>
+        </div>
+        <div class="result-card">
+          <div class="k">오답</div>
+          <div id="resultWrongCount" class="v">0</div>
+        </div>
+        <div class="result-card">
+          <div class="k">정확도</div>
+          <div id="resultAccuracy" class="v">0%</div>
+        </div>
+      </div>
+
+      <img id="resultImg" class="result-img" alt="AI result image" />
+
+      <!-- 스탬프 -->
+      <div id="stamp" class="stamp" aria-hidden="true">
+        <div class="stamp-main" id="stampMain">APPROVED</div>
+        <div class="stamp-sub" id="stampSub">COMMERCIAL READY</div>
+      </div>
+
+      <p id="resultMessageLarge" class="result-message-large">수고했어요!</p>
+
+      <div class="result-actions">
+        <button id="restartQuizBtn" class="btn-primary">다시하기</button>
+        <button id="backToStartBtn" class="btn-ghost">처음으로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 선생님 모드 패널 -->
+  <aside id="teacherPanel" class="teacher-panel" style="display:none;">
+    <div class="teacher-header">
+      <h3>선생님 모드</h3>
+      <button id="closeTeacherBtn" class="btn-ghost">닫기</button>
+    </div>
+
+    <div class="teacher-body">
+      <div class="teacher-form">
+        <label>문제</label>
+        <textarea id="questionInput" rows="2" placeholder="문제 내용을 입력하세요"></textarea>
+
+        <div class="two-cols">
+          <div>
+            <label>왼쪽 보기</label>
+            <input id="answer1Input" placeholder="왼쪽 보기" />
+          </div>
+          <div>
+            <label>오른쪽 보기</label>
+            <input id="answer2Input" placeholder="오른쪽 보기" />
+          </div>
+        </div>
+
+        <label>정답</label>
+        <select id="correctAnswerSelect">
+          <option value="left">왼쪽</option>
+          <option value="right">오른쪽</option>
+        </select>
+
+        <div class="teacher-actions">
+          <button id="addQuestionBtn" class="btn-primary">문제 추가</button>
+          <button id="clearQuestionsBtn" class="btn-danger">전체 삭제</button>
+          <button id="resetDefaultBtn" class="btn-ghost">기본 문제 복원</button>
+
+          <!-- ✅ 변경 있을 때만 활성화 -->
+          <button id="applyQuestionsBtn" class="btn-primary" disabled>업데이트 적용</button>
+        </div>
+      </div>
+
+      <div class="teacher-list">
+        <h4>현재 문제 목록</h4>
+        <div id="questionListContainer" class="question-list-container"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="game.js"></script>
+</body>
+</html>
